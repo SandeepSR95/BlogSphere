@@ -1,0 +1,63 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { Layout } from "@/components/Layout";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import Home from "@/pages/Home";
+import Login from "@/pages/Login";
+import Signup from "@/pages/Signup";
+import CreatePost from "@/pages/CreatePost";
+import BlogDetail from "@/pages/BlogDetail";
+import Dashboard from "@/pages/Dashboard";
+import NotFound from "@/pages/not-found";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
+      <Route path="/blog/:id">
+        {(params) => <BlogDetail />}
+      </Route>
+      <Route path="/create">
+        <ProtectedRoute>
+          <CreatePost />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/edit/:id">
+        {(params) => (
+          <ProtectedRoute>
+            <CreatePost />
+          </ProtectedRoute>
+        )}
+      </Route>
+      <Route path="/dashboard">
+        <ProtectedRoute>
+          <Dashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Layout>
+            <Router />
+          </Layout>
+          <Toaster />
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
